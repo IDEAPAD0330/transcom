@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Booking Flow</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; margin: 0; padding: 40px 20px; background: #f3f6fb; color: #222; text-align: center; }
+.content { margin: 0 auto; max-width: 900px; min-height: 430px; background: #fff; padding: 35px; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,.08); text-align: left; }
+h1,h2,h3 { text-align: center; color: #1f3a5f; margin-top: 0; }
+p { font-size: 17px; line-height: 1.6; }
+ul { font-size: 17px; line-height: 1.7; padding-left: 25px; }
+li { margin-bottom: 10px; }
+.selection-screen { text-align: center; }
+.selection-buttons { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; margin-top: 35px; }
+.choice-btn { padding: 35px 20px; font-size: 24px; font-weight: bold; border: none; border-radius: 16px; cursor: pointer; color: #fff; min-height: 130px; transition: .2s ease; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+.choice-btn:hover { transform: translateY(-3px); opacity: .95; }
+.hotel-btn { background: #8e44ad; }
+.car-btn { background: #f39c12; }
+.flight-btn { background: #3498db; }
+.complete-flight-btn { background: linear-gradient(135deg,#0f766e,#14b8a6); }
+.submission-note { background: #fff7d6; border-left: 5px solid #f1c40f; padding: 14px 18px; border-radius: 8px; margin: 15px 0 20px; font-size: 17px; font-weight: bold; color: #4a3b00; text-align: center; }
+.disclosure-box { background: #f8fbff; border-left: 5px solid #3498db; padding: 18px 20px; border-radius: 8px; margin-top: 20px; }
+.disclosure-box p { margin: 12px 0; }
+.script-box { background: #effaf8; border-left: 5px solid #14b8a6; padding: 16px 20px; border-radius: 8px; margin: 18px 0; font-style: italic; }
+.warning-box { background: #fff1f1; border-left: 5px solid #e74c3c; padding: 14px 18px; border-radius: 8px; margin: 15px 0; }
+.progress { max-width: 900px; margin: 0 auto 15px; font-size: 15px; font-weight: bold; color: #555; text-align: right; min-height: 18px; }
+.buttons { margin-top: 25px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+button { padding: 12px 24px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; color: #fff; transition: .2s ease; min-width: 120px; }
+button:hover:not(:disabled) { transform: translateY(-1px); opacity: .9; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+#prevBtn { background:#e74c3c; } #nextBtn { background:#2ecc71; } #backBtn,#homeBtn { background:#3498db; }
+.small-note { font-size:14px; color:#666; text-align:center; margin-top:15px; }
+.step-list strong { color:#1f3a5f; }
+
+.notes-layout-active {
+max-width: 1400px;
+margin: 0 auto;
+display: grid;
+grid-template-columns: minmax(0, 900px) 360px;
+gap: 22px;
+align-items: start;
+}
+.notes-layout-active .content { width: 100%; }
+.flow-column { min-width: 0; }
+.flow-column .buttons {
+width: 100%;
+margin: 28px auto 0;
+padding: 0 18px;
+}
+.flow-column .small-note { margin-bottom: 0; }
+
+.notes-station {
+position: sticky;
+top: 20px;
+display: none;
+background: #ffffff;
+padding: 22px;
+border-radius: 16px;
+box-shadow: 0 8px 25px rgba(0,0,0,.08);
+text-align: left;
+max-height: calc(100vh - 40px);
+overflow-y: auto;
+}
+.notes-station.visible { display: block; }
+.notes-station h2 { margin-bottom: 6px; }
+.notes-intro { margin: 0 0 16px; color: #666; font-size: 14px; text-align: center; }
+.notes-group { margin-bottom: 13px; }
+.notes-group label {
+display: block;
+margin-bottom: 5px;
+color: #1f3a5f;
+font-size: 13px;
+font-weight: bold;
+}
+.notes-group input,
+.notes-group select,
+.notes-group textarea {
+width: 100%;
+padding: 10px 11px;
+border: 1px solid #ccd6e0;
+border-radius: 8px;
+background: #fbfdff;
+color: #222;
+font: inherit;
+}
+.notes-group textarea { min-height: 460px; resize: vertical; line-height: 1.5; }
+.notes-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.notes-actions { display: block; margin-top: 16px; }
+.notes-actions button { min-width: 0; width: 100%; padding: 10px 8px; font-size: 14px; }
+#saveNotesBtn { background: #2e7d32; }
+#copyNotesBtn { background: #1565c0; }
+#clearNotesBtn { background: #c62828; width: 100%; }
+.notes-status { min-height: 20px; margin: 10px 0 0; color: #2e7d32; font-size: 13px; text-align: center; }
+@media(max-width:1100px) {
+.notes-layout-active { grid-template-columns: 1fr; max-width: 900px; }
+.notes-station { position: static; max-height: none; }
+}
+
+@media(max-width:700px){ body{padding:20px 10px}.content{padding:25px 20px}p,ul{font-size:16px}.selection-buttons{grid-template-columns:1fr}button{width:100%}.buttons{flex-direction:column;max-width:900px;margin-left:auto;margin-right:auto} }
+</style>
+</head>
+<body>
+<div class="progress" id="progressText"></div>
+<div id="workspace">
+<div class="flow-column">
+<div class="content" id="pageContent"></div>
+<div class="buttons" id="navigationButtons">
+<button id="homeBtn" onclick="showHome()">Home</button>
+<button id="prevBtn" onclick="prevPage()">Prev</button>
+<button id="backBtn" onclick="goToFirst()">Back to 1</button>
+<button id="nextBtn" onclick="nextPage()">Next</button>
+</div>
+<p class="small-note" id="tipText">Tip: Use the left and right arrow keys to move between steps.</p>
+</div>
+<aside class="notes-station" id="notesStation" aria-label="NOTEPAD">
+<h2>NOTEPAD</h2>
+
+
+<div class="notes-group">
+<label for="generalNotepad">Notes</label>
+<textarea id="generalNotepad" data-note="Notes" placeholder="Type your notes here..."></textarea>
+</div>
+
+<div class="notes-actions">
+<button id="clearNotesBtn" type="button" onclick="clearNotes()">Clear Notes</button>
+</div>
+<p class="notes-status" id="notesStatus" aria-live="polite"></p>
+</aside>
+</div>
+<script>
+const homePage = `
+<div class="selection-screen">
+<h1>Booking Flow</h1>
+<p>Please select the booking type:</p>
+<div class="selection-buttons">
+<button class="choice-btn hotel-btn" onclick="showHotel()">Hotel</button>
+<button class="choice-btn car-btn" onclick="showCar()">Cars</button>
+<button class="choice-btn flight-btn" onclick="showFlight()">Flight</button>
+<button class="choice-btn complete-flight-btn" onclick="showCompleteFlight()">Flight Complete Flow</button>
+</div></div>`;
+
+const hotelPage = `<h2>Mandatory Disclosure</h2><div class="submission-note">Before submission: Read the disclosure.</div><div class="disclosure-box"><p>"The lead guest should be present and provide Government issued photo ID upon check in."</p><p>"Please be advised all special requests are subject to availability not guarantee until you check in."</p><p>"Please be advised that all rates are not guarantee unless the reservation is confirmed."</p><p>"You may cancel the reservation and make a new one, but after it has been confirmed, it cannot be modified. The amount of the refund will depend on the cancellation policy we previously agreed on."</p></div>`;
+
+const carPage = `<h2>Mandatory Disclosure</h2><div class="submission-note">Before submission: Read the disclosure.</div><div class="disclosure-box"><p>"In addition, the driver's age should be 25 or above. However, additional fee may be applied if below 25 years of age."</p><p>"Once the reservation has been confirmed, it cannot be changed. You may cancel the booking and book a new one. The amount of the refund will depend on the cancellation policy we previously discussed."</p><p>"Please keep in mind that you will receive a confirmation email within 12 hours if your booking was accepted or rejected, and that changing dates or vehicles is not possible; if you need to upgrade your vehicle, you must contact the car rental company directly."</p><p>"Major Credit cards should be in the name of the driver with enough funds to cover deposit and fees is required."</p><p>"Valid Driver's License in the name of the person who will be driving is required."</p><p>"Insurance proof approved by agency or Purchase insurance directly from the agency. Do not purchase or add insurance for Book over the Phone."</p></div>`;
+
+const flightPages = [
+`<h2>Pre-Booking Flow</h2>`,
+`<h2>1. Inform the AAB Fee</h2><p>Before we proceed, I must indicate that there will be an airline travel advisor fee for this transaction over the phone.</p><p>Insurance cannot be purchased during this call; it must be purchased by booking online or separately through our preferred supplier.</p><p>Are you okay with that?</p>`,
+`<h2>2. Rate and Availability Notice</h2><p>Please be advised that all rates and availability are not guaranteed unless the reservation is ticketed.</p>`,
+`<h2>3. Baggage and Seat Information</h2><p>Before we proceed, I just want to let you know that:</p><ul><li>Baggage fees are not included in the cost of the ticket and will be collected by the airline at check-in.</li><li>Please double-check the airline website before travel to confirm the proper check-in location.</li><li>You can assign your seat on the airline's website after we confirm your booking.</li><li>Pre-reserved seats may incur an additional fee paid directly to the airline.</li><li>Travel restrictions and each country's policies are the traveler's responsibility.</li></ul>`,
+`<h2>4. Payment Policy</h2>
+<p>Before finalizing your payment, we'd like to make you aware of our policy. Once your ticket is confirmed and issued, we kindly ask that you wait at least 48 hours before making any changes. This policy is in place to ensure a seamless travel experience.</p>
+<p>If you find a need for changes within that time frame, we recommend exploring the option of canceling your booking and rebooking to provide you with greater flexibility.</p>`,
+`<h2>5. Confirmation and Closing</h2><p>We have successfully processed your reservation. The confirmation email is usually sent in real time, but a delay may take up to 24 to 48 hours.</p><p>The Booking ID is included in the email. Would you like to write it down?</p><p>Before I let you go, is there anything else I can help you with?</p><p>You may receive a survey regarding the service you received today. Thank you for calling Travel Center. Have a wonderful day.</p>`
+];
+
+const completeFlightPages = [
+
+`<h2>Flight Complete Flow</h2><p></p><div class="submission-note"></div>`,
+
+`<h2>1. Verify the Customer and Open the Case</h2><ul><li>Verify the customer.</li><li>Collect a callback number in case the call drops.</li><li>Advise the customer that you will call back immediately if disconnected.</li><li>Create an Athena case.</li><li><strong>Case reason:</strong> Pre-booking Inquiry</li><li><strong>Contact reason:</strong> Booking Over the Phone</li><li>Click <strong>Launch Travel Portal</strong>.</li></ul>`,
+
+`<h2>2. Disclose the AAB Fee and Insurance Limitation</h2><div class="submission-note">Read the following disclosure verbatim:</div><div class="script-box">“I’m happy to assist you with booking your flight. Before we proceed, please be advised that there will be an Airline Travel Advisor Fee for completing this booking over the phone. Additionally, insurance cannot be purchased during this call. It must be purchased online during the booking process or separately through our preferred supplier.”</div>`,
+
+`<h2>3. Gather the Flight Requirements</h2><p>Ask the Pax:</p><ul><li>“Is this for a one-way or roundtrip flight?”</li><li>“How many passengers will be traveling?”</li><li>“May I have the departure airport and arrival airport?”</li><li>“What are your departure and return dates?”</li><li>“Would you like Economy, Premium Economy, Business Class, or First Class?”</li></ul><h3>Children or Infants</h3><ul><li>Ask for each child’s or infant’s age.</li><li>Unaccompanied minors must be booked directly with the airline.</li></ul>`,
+
+`<h2>4. Recap the Flight Requirements</h2><p>Before searching, provide a quick recap:</p><div class="script-box">“Ma’am/Sir, I just want to confirm that this is a [roundtrip/one-way] flight for [number of passengers] passenger(s), traveling from [departure airport] to [arrival airport], departing on [MM/DD/YYYY] and returning on [MM/DD/YYYY], in [cabin class]. Is that correct?”</div><div class="submission-note">For a one-way flight, do not mention a return date.</div><p>Once the Pax confirms, say:</p><div class="script-box">“Okay, Ma’am/Sir. Thank you so much for the information. Let me search for a flight using the details you provided.”</div>`,
+
+`<h2>5. Search for and Present the Available Flights</h2><p>Search for flights using the confirmed travel details.</p><div class="script-box">“All right, Ma’am/Sir. I have the list of available flights for the dates you provided. There are several options available, so let me ask you a few questions to narrow down the results.”</div><p>Ask:</p><div class="script-box">“Do you have a preferred airline or flight?”</div><h3>If the Pax Provides an Airline or Flight</h3><ul><li>Look for the requested airline or flight.</li><li>Confirm that it matches the requested travel details.</li><li>If available, select the flight and add it to the cart.</li></ul><h3>If the Pax Does Not Have a Preferred Option</h3><div class="script-box">“What is your preferred departure time: morning, afternoon, or evening?”</div><ul><li>Offer a flight based on the preferred departure time.</li><li>If unavailable, offer another airline, flight, departure time, airport, or travel date.</li><li>Select the flight agreed upon with the Pax and add it to the cart.</li><li>Proceed to checkout.</li></ul><div class="submission-note">Always add the selected flight to the cart. If the browser crashes or closes unexpectedly, you may not need to search for the flight again.</div>`,
+
+`<h2>6. Confirm the Selected Flight and Collect Passenger Details</h2><p>Provide a complete recap of the selected flight:</p><ul><li>Departure and arrival airports</li><li>Departure and arrival dates and times</li><li>Marketing airline</li><li>Operating airline</li><li>Flight number</li><li>Connections, stops, and layovers</li><li>Total flight duration</li><li>Cabin class</li><li>Fare flexibility</li></ul><p>Ask the Pax to confirm that the flight information is correct.</p><h3>Contact and Passenger Details</h3><div class="script-box">“I’m now ready to collect the passenger details. The information you provide must match the passenger’s travel document, such as a passport or government-issued ID, including a REAL ID when required.”</div><p>Collect:</p><ul><li>Full name exactly as shown on the travel document</li><li>Date of birth</li><li>Gender or title</li><li>Passport information, if required</li><li>Known Traveler Number or TSA PreCheck number, if applicable</li><li>Contact phone number</li><li>Email address where the confirmation should be sent</li></ul><div class="submission-note">Ask the Pax to spell each passenger’s name. Do not assume that the caller is the passenger or that the saved email should be used. Ask for and recap all required information.</div><h3>Confirm the Cabin or Fare Option</h3><ul><li>Select the cabin or fare option requested by the Pax.</li><li>Explain what is included in the selected cabin or fare.</li><li>Confirm the selection with the Pax.</li><li>Continue to payment.</li></ul>`,
+
+`<h2>7. Provide the Price and Confirm the Payment Method</h2><div class="submission-note">Before providing the price, read the following disclosure verbatim:</div><div class="script-box">"Please be advised that all rates and availability are not guaranteed unless the reservation is ticketed."</div><p>Then advise:</p><div class="script-box">“At this time, your total trip cost is [amount].”</div><p>Ask:</p><div class="script-box">“Would you like to pay using points, cash/card, or a combination of points and card?”</div><h3>Full Points</h3><ul><li>Advise the total number of points required.</li><li>Apply the points.</li><li>Skip the Secure IVR if no card payment is required.</li></ul><h3>Full Cash or Card</h3><ul><li>Advise the total amount that will be charged.</li><li>Proceed to the Secure IVR.</li></ul><h3>Split Payment</h3><ul><li>Ask how many points the Pax would like to use.</li><li>Apply the selected points.</li><li>Advise the remaining card amount.</li><li>Proceed to the Secure IVR for the remaining amount.</li></ul>`,
+
+`<h2>8. Connect the Pax to the Secure IVR</h2><p>If there is an amount to collect from a card, say:</p><div class="script-box">“Ma’am/Sir, to ensure the safe handling of your card information, I will connect you to our secure payment platform. You will need to enter your card details using your telephone keypad. Once you have completed the process, the call will return to me, so please do not hang up.”</div><ul><li>Confirm that the Pax has the card ready.</li><li>Connect the Pax to the Secure IVR.</li><li>Wait for the call to return to you.</li><li>Retrieve the CCID or credit card reference.</li><li>Enter the required payment details.</li></ul>`,
+
+`<h2>9. Read the Mandatory Disclosures and Submit Payment</h2><p>Once the card information has been collected, but <strong>before clicking Pay Now</strong>, say:</p><div class="script-box">“Before we continue, let me remind you of the following information.”</div><div class="submission-note">Read all disclosures below verbatim:</div><div class="disclosure-box"><p>Baggage fees are not included in the cost of the ticket and will be collected by the airline at the time of check-in.</p><p>Please double-check with the airline website prior to travel to confirm the proper check-in location.</p><p>You can assign your seat at the airline's website after we confirm your booking.</p><p>Pre-reserved seats may incur an additional fee and must be paid directly on the airline's website.</p><p>Travel restrictions and understanding of each country's policies are your own responsibility.</p></div><h3>Payment Policy</h3><div class="disclosure-box"><p>Before finalizing your payment, we'd like to make you aware of our policy. Once your ticket is confirmed and issued, we kindly ask that you wait at least 48 hours before making any changes. This policy is in place to ensure a seamless travel experience.</p><p>If you find a need for changes within that time frame, we recommend exploring the option of canceling your booking and rebooking to provide you with greater flexibility.</p></div><ul><li>Ask the Pax if they understand and agree.</li><li>Once the Pax agrees, click <strong>Pay Now</strong>.</li></ul>`,
+
+`<h2>10. Provide the Final Recap</h2><div class="script-box">“Your flight reservation has been completed successfully. Your Travel Center Booking ID is [Booking ID]. You will receive a confirmation email containing your itinerary and booking details. Would you like to check whether you have received the email before we end the call?”</div><ul><li>Recap the confirmed itinerary.</li><li>Provide the Booking ID.</li><li>Confirm whether the Pax received the confirmation email.</li><li>Ask the Pax to review the confirmation for accuracy.</li><li>Remind the Pax to immediately report any incorrect information.</li></ul>`,
+
+`<h2>11. Proper Closing and Survey Spiel</h2><div class="script-box">“I’m glad to hear that you received the confirmation email. Please review all the details to ensure that the passenger information and flight itinerary are correct.”</div><div class="script-box">“Before I let you go, is there anything else I can assist you with today?”</div><h3>If There Is Nothing Else</h3><div class="script-box">“Shortly after this call, you may receive a survey regarding the service you received from me today. I hope you find the time to provide feedback about how I assisted you.”</div><div class="script-box">“If you have any other travel concerns, we are available 24/7, and you can always call us back. Thank you for calling Travel Center. Have a wonderful day.”</div>`
+];
+
+let mode="home";
+let currentPage=0;
+function activePages(){ return mode==="flight" ? flightPages : mode==="completeFlight" ? completeFlightPages : []; }
+function renderPage(){
+const pageContent=document.getElementById("pageContent"), progressText=document.getElementById("progressText"), homeBtn=document.getElementById("homeBtn"), prevBtn=document.getElementById("prevBtn"), backBtn=document.getElementById("backBtn"), nextBtn=document.getElementById("nextBtn"), tipText=document.getElementById("tipText");
+const paged = mode==="flight" || mode==="completeFlight";
+const workspace=document.getElementById("workspace"), notesStation=document.getElementById("notesStation");
+const showNotes=mode==="completeFlight";
+workspace.classList.toggle("notes-layout-active",showNotes);
+notesStation.classList.toggle("visible",showNotes);
+if(showNotes){ loadNotes(); }
+if(mode==="home"){ pageContent.innerHTML=homePage; progressText.textContent=""; }
+else if(mode==="hotel"){ pageContent.innerHTML=hotelPage; progressText.textContent="Hotel"; }
+else if(mode==="car"){ pageContent.innerHTML=carPage; progressText.textContent="Cars"; }
+else { const pages=activePages(); pageContent.innerHTML=pages[currentPage]; progressText.textContent=`${mode==="flight"?"Flight":"Flight Complete Flow"} - Step ${currentPage+1} of ${pages.length}`; }
+homeBtn.style.display=mode==="home"?"none":"inline-block";
+prevBtn.style.display=paged?"inline-block":"none";
+backBtn.style.display=paged?"inline-block":"none";
+nextBtn.style.display=paged?"inline-block":"none";
+tipText.style.display=paged?"block":"none";
+if(paged){ const pages=activePages(); prevBtn.disabled=currentPage===0; nextBtn.disabled=currentPage===pages.length-1; }
+window.scrollTo({top:0,behavior:"smooth"});
+}
+function showHome(){mode="home";currentPage=0;renderPage()}
+function showHotel(){mode="hotel";currentPage=0;renderPage()}
+function showCar(){mode="car";currentPage=0;renderPage()}
+function showFlight(){mode="flight";currentPage=0;renderPage()}
+function showCompleteFlight(){mode="completeFlight";currentPage=0;renderPage()}
+function nextPage(){const p=activePages();if(currentPage<p.length-1){currentPage++;renderPage()}}
+function prevPage(){if(currentPage>0){currentPage--;renderPage()}}
+function goToFirst(){if(mode==="flight"||mode==="completeFlight"){currentPage=0;renderPage()}}
+
+const notesStorageKey="flightCompleteFlowGeneralNotepad";
+function noteFields(){ return Array.from(document.querySelectorAll("#notesStation [data-note]")); }
+function setNotesStatus(message,color="#2e7d32"){
+const status=document.getElementById("notesStatus");
+status.textContent=message;
+status.style.color=color;
+window.clearTimeout(setNotesStatus.timer);
+setNotesStatus.timer=window.setTimeout(()=>{status.textContent="";},2500);
+}
+
+function loadNotes(){
+try{
+const saved=JSON.parse(localStorage.getItem(notesStorageKey)||"{}");
+noteFields().forEach(field=>{if(Object.prototype.hasOwnProperty.call(saved,field.id))field.value=saved[field.id];});
+}catch(e){ setNotesStatus("Saved notes could not be loaded.","#c62828"); }
+}
+
+
+function clearNotes(){
+if(!window.confirm("Clear all notes? This cannot be undone.")) return;
+noteFields().forEach(field=>field.value="");
+localStorage.removeItem(notesStorageKey);
+setNotesStatus("All notes cleared.","#c62828");
+}
+document.addEventListener("input",e=>{
+if(e.target.matches("#notesStation [data-note]")){
+const data={}; noteFields().forEach(field=>data[field.id]=field.value);
+localStorage.setItem(notesStorageKey,JSON.stringify(data));
+}
+});
+
+document.addEventListener("keydown",e=>{if(mode==="flight"||mode==="completeFlight"){if(e.key==="ArrowRight")nextPage();else if(e.key==="ArrowLeft")prevPage();}});
+renderPage();
+</script>
+</body>
+</html>
